@@ -36,14 +36,17 @@ export function NeighborhoodCombobox({
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState(defaultValue);
 
-  // Handle selection of a neighborhood
-  const handleSelect = (currentValue: string) => {
-    setValue(currentValue);
+  const selectedNeighborhood = subreddits.find(
+    (s) => s.slug === value || s.title === value
+  );
+
+  // Handle selection of a neighborhood by slug
+  const handleSelect = (slug: string) => {
+    setValue(slug);
     setOpen(false);
-    // Update the URL query parameter
-    if (currentValue) {
+    if (slug) {
       const typeParam = helpType ? `&type=${helpType}` : "";
-      router.push(`/create-post?neighborhood=${currentValue}${typeParam}`);
+      router.push(`/create-post?neighborhood=${encodeURIComponent(slug)}${typeParam}`);
     } else {
       router.push(`/create-post`);
     }
@@ -58,10 +61,7 @@ export function NeighborhoodCombobox({
           aria-expanded={open}
           className="w-full justify-between"
         >
-          {value
-            ? subreddits.find((subreddit) => subreddit.title === value)
-                ?.title || "Select a neighborhood"
-            : "Select a neighborhood"}
+          {selectedNeighborhood?.title || "Select a neighborhood"}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -74,13 +74,15 @@ export function NeighborhoodCombobox({
               {subreddits.map((subreddit) => (
                 <CommandItem
                   key={subreddit._id}
-                  value={subreddit.title ?? ""}
-                  onSelect={handleSelect}
+                  value={subreddit.slug ?? subreddit.title ?? ""}
+                  onSelect={() => handleSelect(subreddit.slug ?? "")}
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      value === subreddit.title ? "opacity-100" : "opacity-0"
+                      value === subreddit.slug || value === subreddit.title
+                        ? "opacity-100"
+                        : "opacity-0"
                     )}
                   />
                   {subreddit.title}

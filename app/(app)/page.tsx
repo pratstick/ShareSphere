@@ -57,7 +57,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               <Button asChild variant="outline" size="sm">
                 <Link href="/neighborhood/chandigarh">
                   <Users className="w-4 h-4 mr-2" />
-                  Join Community
+                  View Neighborhood
                 </Link>
               </Button>
             </div>

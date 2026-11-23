@@ -48,7 +48,7 @@ export async function createSubreddit(
     });
 
     if (existingSubreddit.data) {
-      return { error: "A subreddit with this name already exists" };
+      return { error: "A neighborhood with this name already exists" };
     }
 
     // Check if slug already exists
@@ -65,7 +65,7 @@ export async function createSubreddit(
     });
 
     if (existingSlug.data) {
-      return { error: "A subreddit with this URL already exists" };
+      return { error: "A neighborhood with this URL already exists" };
     }
 
     // Upload image if provided

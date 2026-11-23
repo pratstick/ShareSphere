@@ -25,15 +25,19 @@ function CreatePost() {
     }
   };
 
+  if (!user) {
+    return null;
+  }
+
   return (
     <div className="flex gap-2">
-      <Button onClick={() => handleCreatePost("offer")} disabled={!user} className="bg-blue-600 hover:bg-blue-700">
-        <Plus className="w-4 h-4 mr-2" />
-        {user ? "Offer Help" : "Sign in to offer help"}
+      <Button onClick={() => handleCreatePost("offer")} size="sm" className="bg-blue-600 hover:bg-blue-700">
+        <Plus className="w-4 h-4 mr-1.5" />
+        Offer Help
       </Button>
-      <Button onClick={() => handleCreatePost("request")} disabled={!user} variant="outline" className="border-orange-500 text-orange-600 hover:bg-orange-50">
-        <Plus className="w-4 h-4 mr-2" />
-        {user ? "Request Help" : "Sign in to request help"}
+      <Button onClick={() => handleCreatePost("request")} size="sm" variant="outline" className="border-orange-500 text-orange-400 hover:bg-orange-950/40">
+        <Plus className="w-4 h-4 mr-1.5" />
+        Request Help
       </Button>
     </div>
   );

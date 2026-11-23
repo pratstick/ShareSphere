@@ -2,10 +2,11 @@
 
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
 import { Button } from "../ui/button";
-import ReddishLogo from "@/images/ShareSphere Full.png";
-import ReddishLogoOnly from "@/images/ShareSphere Logo Only.png";
+import ShareSphereLogo from "@/images/ShareSphere Full.png";
+import ShareSphereLogoOnly from "@/images/ShareSphere Logo Only.png";
 import { ChevronLeftIcon, MenuIcon } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useSidebar } from "../ui/sidebar";
 import CreatePost from "../post/CreatePost";
 
@@ -13,29 +14,41 @@ function Header() {
   const { toggleSidebar, open, isMobile } = useSidebar();
 
   return (
-    <header className="flex items-center justify-between p-4 border-b border-border">
+    <header className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-background/95 backdrop-blur-sm">
       {/* Left Side */}
-      <div className="h-10 flex items-center">
-        {open && !isMobile ? (
-          <ChevronLeftIcon className="w-6 h-6" onClick={toggleSidebar} />
-        ) : (
-          <div className="flex items-center gap-2">
-            <MenuIcon className="w-6 h-6" onClick={toggleSidebar} />
+      <div className="h-9 flex items-center gap-2">
+        <button
+          type="button"
+          aria-label={open ? "Close sidebar" : "Open sidebar"}
+          onClick={toggleSidebar}
+          className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+        >
+          {open && !isMobile ? (
+            <ChevronLeftIcon className="w-5 h-5" />
+          ) : (
+            <MenuIcon className="w-5 h-5" />
+          )}
+        </button>
+
+        {(!open || isMobile) && (
+          <Link href="/" className="flex items-center">
             <Image
-              src={ReddishLogo}
+              src={ShareSphereLogo}
               alt="ShareSphere"
-              width={150}
-              height={150}
-              className="hidden md:block"
+              width={140}
+              height={36}
+              className="hidden md:block h-8 w-auto object-contain"
+              priority
             />
             <Image
-              src={ReddishLogoOnly}
+              src={ShareSphereLogoOnly}
               alt="ShareSphere"
-              width={40}
-              height={40}
-              className="block md:hidden"
+              width={32}
+              height={32}
+              className="block md:hidden h-7 w-auto object-contain"
+              priority
             />
-          </div>
+          </Link>
         )}
       </div>
 
@@ -48,7 +61,7 @@ function Header() {
         </SignedIn>
 
         <SignedOut>
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" size="sm">
             <SignInButton mode="modal" />
           </Button>
         </SignedOut>

@@ -39,7 +39,7 @@ async function SearchPage({
                 className="border border-border rounded-lg overflow-hidden"
               >
                 <Link
-                  href={`/community/${subreddit.slug}`}
+                  href={`/neighborhood/${subreddit.slug}`}
                   className="flex items-center cursor-pointer gap-4 py-5 px-4 hover:bg-muted transition-colors"
                 >
                   <Avatar className="h-12 w-12 border-2 border-border shadow-sm">

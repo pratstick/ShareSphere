@@ -8,6 +8,7 @@ import { getPostVotes } from "@/sanity/lib/vote/getPostVotes";
 import { getUserPostVoteStatus } from "@/sanity/lib/vote/getUserPostVoteStatus";
 import TimeAgo from "../TimeAgo";
 import Image from "next/image";
+import Link from "next/link";
 import { urlFor } from "@/sanity/lib/image";
 import { MessageSquare } from "lucide-react";
 import CommentInput from "../comment/CommentInput";
@@ -28,9 +29,11 @@ interface PostProps {
 }
 
 async function Post({ post, userId }: PostProps) {
-  const votes = await getPostVotes(post._id);
-  const vote = await getUserPostVoteStatus(post._id, userId);
-  const comments = await getPostComments(post._id, userId);
+  const [votes, vote, comments] = await Promise.all([
+    getPostVotes(post._id),
+    getUserPostVoteStatus(post._id, userId),
+    getPostComments(post._id, userId),
+  ]);
 
   // Get category emoji
   const getCategoryEmoji = (category: string) => {
@@ -54,7 +57,6 @@ async function Post({ post, userId }: PostProps) {
     return categoryMap[category] || "🔄";
   };
 
-  // Use the new helpType field if available, otherwise fallback to old logic
   const helpType = post.helpType;
   const category =
     typeof post.category === "string" ? post.category : undefined;
@@ -79,58 +81,58 @@ async function Post({ post, userId }: PostProps) {
             />
 
             {/* Post Content */}
-            <div className="flex-1 p-3">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+            <div className="flex-1 p-3.5 pr-20">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2 flex-wrap">
                 {post.subreddit && (
                   <>
-                    <a
+                    <Link
                       href={`/neighborhood/${post.subreddit.slug}`}
-                      className="font-medium hover:underline"
+                      className="font-medium text-foreground hover:underline"
                     >
                       {post.subreddit.title}
-                    </a>
+                    </Link>
                     <span>•</span>
-                    <span>Posted by</span>
-                    {post.author && (
-                      <a
-                        href={`/u/${post.author.username}`}
-                        className="hover:underline"
-                      >
-                        {post.author.username}
-                      </a>
-                    )}
-                    <span>•</span>
-                    {post.publishedAt && (
-                      <TimeAgo date={new Date(post.publishedAt)} />
-                    )}
                   </>
+                )}
+                {post.author && (
+                  <>
+                    <span>Posted by</span>
+                    <Link
+                      href={`/user/${post.author.username}`}
+                      className="hover:underline font-medium"
+                    >
+                      @{post.author.username}
+                    </Link>
+                    <span>•</span>
+                  </>
+                )}
+                {post.publishedAt && (
+                  <TimeAgo date={new Date(post.publishedAt)} />
                 )}
               </div>
 
-              {post.subreddit && (
-                <div className="flex items-center gap-2 mb-2">
-                  <h2 className="text-lg font-medium text-foreground flex-1">
-                    {post.title}
-                  </h2>
-                  <div className="flex items-center gap-2">
-                    {category && (
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-muted text-muted-foreground">
-                        {getCategoryEmoji(category)}{" "}
-                        {category.replace("-", " ")}
-                      </span>
-                    )}
-                    <span
-                      className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                        isHelpRequest
-                          ? "bg-orange-950/60 text-orange-300"
-                          : "bg-blue-950/60 text-blue-300"
-                      }`}
-                    >
-                      {isHelpRequest ? "🙋 Help Needed" : "🤝 Help Offered"}
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <h2 className="text-lg font-semibold text-foreground">
+                  {post.title}
+                </h2>
+                <div className="flex items-center gap-1.5">
+                  {category && (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground">
+                      {getCategoryEmoji(category)}{" "}
+                      {category.replace("-", " ")}
                     </span>
-                  </div>
+                  )}
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                      isHelpRequest
+                        ? "bg-orange-950/60 text-orange-300 border border-orange-800/40"
+                        : "bg-blue-950/60 text-blue-300 border border-blue-800/40"
+                    }`}
+                  >
+                    {isHelpRequest ? "🙋 Help Needed" : "🤝 Help Offered"}
+                  </span>
                 </div>
-              )}
+              </div>
 
               {post.body && (
                 <div className="prose prose-sm prose-invert max-w-none text-foreground/80 mb-3">
@@ -139,7 +141,7 @@ async function Post({ post, userId }: PostProps) {
               )}
 
               {post.image && post.image.asset?._ref && (
-                <div className="relative w-full h-64 mb-3 px-2 bg-muted/30 ">
+                <div className="relative w-full h-64 mb-3 px-2 bg-muted/30">
                   <Image
                     src={urlFor(post.image).url()}
                     alt={post.image.alt || "Post image"}
@@ -149,8 +151,8 @@ async function Post({ post, userId }: PostProps) {
                 </div>
               )}
 
-              <button className="flex items-center px-1 py-2 gap-1 text-sm text-muted-foreground">
-                <MessageSquare className="w-4 h-4" />
+              <button className="flex items-center px-1 py-1.5 gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                <MessageSquare className="w-3.5 h-3.5" />
                 <span>{comments.length} Comments</span>
               </button>
 
@@ -164,7 +166,7 @@ async function Post({ post, userId }: PostProps) {
           </div>
 
           {/* Buttons */}
-          <div className="absolute top-2 right-2">
+          <div className="absolute top-3 right-3">
             <div className="flex items-center gap-2">
               <ReportButton contentId={post._id} />
 

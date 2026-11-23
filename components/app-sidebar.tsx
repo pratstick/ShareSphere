@@ -1,5 +1,5 @@
 import * as React from "react";
-import { FlameIcon, HomeIcon, Minus, Plus, TrendingUpIcon, HandHeart, HelpCircle, User } from "lucide-react";
+import { FlameIcon, HomeIcon, Minus, Plus, HandHeart, HelpCircle, User } from "lucide-react";
 
 import { SearchForm } from "@/components/search-form";
 import {
@@ -21,7 +21,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import Image from "next/image";
-import ReddishLogo from "@/images/ShareSphere Full.png";
+import ShareSphereLogo from "@/images/ShareSphere Full.png";
 import Link from "next/link";
 import { getSubreddits } from "@/sanity/lib/subreddit/getSubreddits";
 import CreateNeighborhoodButton from "./header/CreateCommunityButton";
@@ -41,10 +41,8 @@ type SidebarData = {
 export async function AppSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
-  // TODO: get all subreddits from sanity
   const subreddits = await getSubreddits();
 
-  // This is sample data.
   const sidebarData: SidebarData = {
     navMain: [
       {
@@ -62,17 +60,18 @@ export async function AppSidebar({
 
   return (
     <Sidebar {...props}>
-      <SidebarHeader>
+      <SidebarHeader className="p-3 border-b border-border">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link href="/">
+            <SidebarMenuButton size="lg" asChild className="hover:bg-transparent">
+              <Link href="/" className="flex items-center py-1">
                 <Image
-                  src={ReddishLogo}
+                  src={ShareSphereLogo}
                   alt="ShareSphere"
                   width={150}
-                  height={150}
-                  className="object-contain"
+                  height={40}
+                  className="h-8 w-auto object-contain"
+                  priority
                 />
               </Link>
             </SidebarMenuButton>
@@ -82,47 +81,51 @@ export async function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarMenu>
+          <SidebarMenu className="gap-1">
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
                 <CreateNeighborhoodButton />
               </SidebarMenuButton>
+            </SidebarMenuItem>
 
-              <SidebarMenuButton asChild className="p-5">
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
                 <Link href="/">
                   <HomeIcon className="w-4 h-4 mr-2" />
                   Home
                 </Link>
               </SidebarMenuButton>
+            </SidebarMenuItem>
 
-              <SidebarMenuButton asChild className="p-5 bg-blue-950/50 hover:bg-blue-900/50">
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild className="text-blue-400 hover:bg-blue-950/40">
                 <Link href="/create-post?type=offer">
                   <HandHeart className="w-4 h-4 mr-2 text-blue-400" />
-                  <span className="text-blue-400">Offer Help</span>
+                  <span>Offer Help</span>
                 </Link>
               </SidebarMenuButton>
+            </SidebarMenuItem>
 
-              <SidebarMenuButton asChild className="p-5 bg-orange-950/50 hover:bg-orange-900/50">
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild className="text-orange-400 hover:bg-orange-950/40">
                 <Link href="/create-post?type=request">
                   <HelpCircle className="w-4 h-4 mr-2 text-orange-400" />
-                  <span className="text-orange-400">Request Help</span>
+                  <span>Request Help</span>
                 </Link>
               </SidebarMenuButton>
+            </SidebarMenuItem>
 
-              <SidebarMenuButton asChild className="p-5">
-                <Link href="/popular">
-                  <TrendingUpIcon className="w-4 h-4 mr-2" />
-                  Popular
-                </Link>
-              </SidebarMenuButton>
-              <SidebarMenuButton asChild className="p-5">
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
                 <Link href="/help-needed">
-                  <FlameIcon className="w-4 h-4 mr-2" />
+                  <FlameIcon className="w-4 h-4 mr-2 text-amber-400" />
                   Help Needed
                 </Link>
               </SidebarMenuButton>
-              
-              <SidebarMenuButton asChild className="p-5">
+            </SidebarMenuItem>
+
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
                 <Link href="/user">
                   <User className="w-4 h-4 mr-2" />
                   My Profile

@@ -21,6 +21,10 @@ export async function sanityFetch<T = unknown>({
   revalidate = 60,
   cache,
 }: SanityFetchOptions): Promise<{ data: T }> {
+  if (!projectId || projectId === "placeholder") {
+    return { data: ([] as unknown) as T };
+  }
+
   const searchParams = new URLSearchParams({ query });
 
   for (const [name, value] of Object.entries(params ?? {})) {
@@ -28,23 +32,29 @@ export async function sanityFetch<T = unknown>({
   }
 
   const token = process.env.SANITY_API_READ_TOKEN;
-  const response = await fetch(
-    `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}?${searchParams}`,
-    {
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      cache,
-      next: cache === "no-store" ? undefined : { revalidate, tags },
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error(
-      `Sanity query failed: ${response.status} ${response.statusText}`,
+  try {
+    const response = await fetch(
+      `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}?${searchParams}`,
+      {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        cache,
+        next: cache === "no-store" ? undefined : { revalidate, tags },
+      },
     );
-  }
 
-  const { result } = (await response.json()) as SanityResponse<T>;
-  return { data: result };
+    if (!response.ok) {
+      console.warn(
+        `Sanity query failed: ${response.status} ${response.statusText}`,
+      );
+      return { data: ([] as unknown) as T };
+    }
+
+    const { result } = (await response.json()) as SanityResponse<T>;
+    return { data: result };
+  } catch (error) {
+    console.warn("Sanity fetch error:", error);
+    return { data: ([] as unknown) as T };
+  }
 }
 
 export const sanityTags = {

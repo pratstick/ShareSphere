@@ -4,9 +4,10 @@ import { redirect } from "next/navigation";
 export default async function MyProfilePage() {
   const user = await currentUser();
   
-  if (!user?.username) {
-    redirect("/sign-in");
+  if (!user) {
+    redirect("/");
   }
   
-  redirect(`/user/${user.username}`);
+  const username = user.username || user.id;
+  redirect(`/user/${username}`);
 }

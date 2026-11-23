@@ -1,169 +1,143 @@
 # ShareSphere
 
-A web application that helps neighbors connect and support each other. Built with Next.js 15, Sanity CMS, and Clerk authentication.
+**ShareSphere** is a hyper-local neighborhood assistance platform where neighbors connect, share skills, request assistance, and build community trust. Built with **Next.js 16**, **React 19**, **Tailwind CSS v4**, **Sanity CMS**, **Clerk Authentication**, and the **Vercel AI SDK**.
 
-## What is this?
+---
 
-ShareSphere lets people in the same neighborhood help each other out. Need someone to walk your dog? Looking for a math tutor for your kid? Want to offer grocery pickup for elderly neighbors? This platform makes it easy to ask for help or offer your services to people nearby.
+## 🌟 Overview & Key Capabilities
 
-## Features
+- **Neighborhood Hubs**: Dedicated community spaces organized by neighborhood with local feeds, member participation, and neighborhood creation.
+- **Mutual Aid Workflows**: Dual-mode posting supporting **Offer Help** and **Request Help** workflows across 15+ community categories (Childcare, Elder Care, Tutoring, Home & Garden, Pet Care, Grocery Runs, Tech Support, etc.).
+- **Interactive Discussions & Voting**: Nested threaded comments, karma/voting mechanism on posts and replies, and real-time relative timestamps.
+- **User Activity Profiles**: User dashboards tracking contributions, help offered vs. requested ratios, post history, and community comments.
+- **AI-Powered Content Moderation**: Integrated background moderation pipeline powered by the **Vercel AI SDK** (`@ai-sdk/openai`) and **Clerk Agent Toolkit** to inspect newly published content against community guidelines.
+- **Built-in CMS Studio**: Embedded Sanity Studio mounted under `/studio` with complete schema definitions for posts, neighborhoods, comments, users, and votes.
+- **Demo Seeding Suite**: Built-in CLI and authenticated API routes to seed realistic neighborhood data (Chandigarh community with sample users, posts, and discussions).
 
-**For people who need help:**
-- Post requests for things like school pickup, grocery runs, pet sitting
-- Browse available helpers in your area
-- Add photos and details to your requests
-- Filter by category (childcare, transportation, tech help, etc.)
+---
 
-**For people who want to help:**
-- See what neighbors need assistance with
-- Offer your skills and services
-- Build a reputation in your community
-- Set your availability and preferences
+## 🛠️ Tech Stack & Architecture
 
-**Community tools:**
-- Each neighborhood has its own space
-- Comment and discuss on posts
-- Report inappropriate content
-- User profiles showing help history
+- **Framework**: [Next.js 16](https://nextjs.org/) (App Router, Turbopack, React Server Components)
+- **UI Library**: [React 19](https://react.dev/), [Tailwind CSS v4](https://tailwindcss.com/), [Radix UI](https://www.radix-ui.com/), [Lucide Icons](https://lucide.dev/)
+- **State & Mutations**: Next.js Server Actions with tag-based cache revalidation (`revalidateTag`)
+- **Content Platform / Database**: [Sanity CMS](https://www.sanity.io/) (GROQ queries, next-sanity, Vision plugin)
+- **Authentication**: [Clerk](https://clerk.com/) (Middleware session protection, UserButton, modal auth)
+- **AI Moderation**: [Vercel AI SDK](https://sdk.vercel.ai/) (`ai`, `@ai-sdk/openai`, `@clerk/agent-toolkit`)
+- **Language & Runtime**: TypeScript 5, Node.js 20+, pnpm v12
 
-**Behind the scenes:**
-- AI content moderation keeps things safe
-- Mobile-friendly design
-- Real-time updates when new posts are added
+---
 
-## Tech Stack
+## 📁 Project Structure
 
-- **Frontend:** Next.js 15, TypeScript, Tailwind CSS
-- **Database/CMS:** Sanity
-- **Authentication:** Clerk  
-- **AI Moderation:** OpenAI API
-- **Deployment:** Vercel
+```
+ShareSphere/
+├── action/                  # Next.js Server Actions (mutations)
+│   ├── createPost.ts        # Post creation with image upload & AI moderation
+│   ├── createComment.ts     # Threaded comment creation
+│   ├── createCommunity.ts   # Neighborhood creation & slug sanitization
+│   ├── upvote.ts            # Voting logic
+│   └── reportContent.ts     # User moderation reporting
+├── app/                     # Next.js App Router
+│   ├── (admin)/             # Admin route group (Studio, Seed controls)
+│   │   ├── seed/            # Seeder admin UI
+│   │   └── studio/          # Embedded Sanity Studio (/studio)
+│   ├── (app)/               # Primary application route group
+│   │   ├── create-post/     # Dynamic post creation form
+│   │   ├── help-needed/     # Filtered feed for help requests
+│   │   ├── neighborhood/    # Canonical neighborhood views (/neighborhood/[slug])
+│   │   ├── search/          # Neighborhood discovery search
+│   │   └── user/            # User profile dashboard (/user/[username])
+│   ├── api/seed/chandigarh/ # Protected seeding API endpoint
+│   ├── globals.css          # Tailwind CSS v4 theme variables
+│   └── layout.tsx           # Root layout with ClerkProvider and AppSidebar
+├── components/              # Modular UI components
+│   ├── admin/               # Admin seed controls
+│   ├── comment/             # Comment list, reply, and input components
+│   ├── header/              # Top navigation bar & action buttons
+│   ├── post/                # Post cards, feeds, filters, and forms
+│   ├── subreddit/           # Neighborhood selector combobox
+│   └── ui/                  # Shadcn / Radix UI primitive components
+├── sanity/                  # Sanity CMS schemas, client, and GROQ queries
+│   ├── lib/                 # Typed queries for posts, comments, neighborhoods, users
+│   └── schemaTypes/         # Sanity schemas (post, comment, subreddit, user, vote)
+└── scripts/                 # CLI seed runner and data generators
+```
 
-## Getting Started
+---
 
-You'll need accounts with Clerk (for user auth) and Sanity (for data storage). OpenAI API key is optional but recommended for content moderation.
+## 🚀 Getting Started
 
-### Quick Setup
+### Prerequisites
 
-1. Clone this repo
+- Node.js 20+ installed
+- A [Clerk](https://clerk.com/) account for authentication
+- A [Sanity](https://www.sanity.io/) project for data storage
+- *(Optional)* An [OpenAI](https://platform.openai.com/) API key for AI moderation
+
+### Installation
+
+1. **Clone the repository**:
    ```bash
    git clone https://github.com/pratstick/ShareSphere.git
    cd ShareSphere
    ```
 
-2. Install dependencies
+2. **Install dependencies**:
    ```bash
    pnpm install
    ```
 
-3. Copy `.env.example` to `.env.local` and fill in your API keys
+3. **Configure environment variables**:
+   Create a `.env.local` file from the example template:
    ```bash
    cp .env.example .env.local
    ```
 
-4. Set up Sanity (see below for details)
+   Populate `.env.local`:
+   ```env
+   # Sanity CMS
+   NEXT_PUBLIC_SANITY_PROJECT_ID=your_sanity_project_id
+   NEXT_PUBLIC_SANITY_DATASET=production
+   SANITY_API_TOKEN=your_sanity_read_token
+   SANITY_API_ADMIN_TOKEN=your_sanity_admin_token
 
-5. Start the development server
+   # Clerk Authentication
+   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+   CLERK_SECRET_KEY=sk_test_...
+
+   # OpenAI (Optional - for AI content moderation)
+   OPENAI_API_KEY=your_openai_api_key
+
+   # Base URL
+   NEXT_PUBLIC_BASE_URL=http://localhost:3000
+   ```
+
+4. **Run development server**:
    ```bash
    pnpm dev
    ```
+   Open [http://localhost:3000](http://localhost:3000) to view the application.
 
-6. Open http://localhost:3000
-
-### Sanity CMS Setup
-
-1. Create a new project at [sanity.io](https://sanity.io)
-
-2. Install Sanity CLI
+5. **Seed Demo Neighborhood Data (Optional)**:
    ```bash
-   npm install -g @sanity/cli
+   pnpm seed:chandigarh
    ```
 
-3. Login to Sanity
-   ```bash
-   sanity login
-   ```
+---
 
-4. Get your project details from the Sanity dashboard and add them to `.env.local`:
-   ```bash
-   NEXT_PUBLIC_SANITY_PROJECT_ID=your-project-id
-   NEXT_PUBLIC_SANITY_DATASET=production
-   ```
+## 📜 Available Scripts
 
-5. Create API tokens in your Sanity dashboard:
-   - Go to API settings in your Sanity project
-   - Create a token with "Viewer" permissions for `SANITY_API_TOKEN`
-   - Create a token with "Editor" permissions for `SANITY_API_ADMIN_TOKEN`
+| Command | Description |
+| :--- | :--- |
+| `pnpm dev` | Starts Next.js development server with Turbopack |
+| `pnpm build` | Compiles optimized production build with static prerendering |
+| `pnpm start` | Runs the production build server |
+| `pnpm typegen` | Extracts Sanity schema and generates TypeScript types |
+| `pnpm seed:chandigarh` | Seeds the Chandigarh demo neighborhood with sample posts and discussions |
 
-6. Deploy your Sanity Studio
-   ```bash
-   sanity deploy
-   ```
+---
 
-7. Your Sanity Studio will be available at `https://your-project-name.sanity.studio`
+## 📄 License
 
-### Clerk Authentication Setup
-
-1. Create an account at [clerk.com](https://clerk.com)
-2. Create a new application
-3. Copy your keys to `.env.local`:
-   ```bash
-   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your-key
-   CLERK_SECRET_KEY=your-secret
-   ```
-4. In Clerk dashboard, add your development URL (`http://localhost:3000`) to allowed origins
-
-### Environment Variables
-
-Your `.env.local` should look like this:
-
-```bash
-# Sanity
-NEXT_PUBLIC_SANITY_PROJECT_ID=your-project-id
-NEXT_PUBLIC_SANITY_DATASET=production
-SANITY_API_TOKEN=your-viewer-token
-SANITY_API_ADMIN_TOKEN=your-editor-token
-
-# Clerk
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your-clerk-key
-CLERK_SECRET_KEY=your-clerk-secret
-
-# OpenAI (optional)
-OPENAI_API_KEY=your-openai-key
-
-# Base URL
-NEXT_PUBLIC_BASE_URL=http://localhost:3000
-```
-
-## Project Structure
-
-```
-app/                 # Next.js pages and API routes
-├── (app)/          # Main app pages  
-├── (admin)/        # Admin tools
-└── api/            # API endpoints
-
-components/         # React components
-├── post/          # Post creation, display
-├── comment/       # Comment system
-├── header/        # Navigation
-└── ui/            # Buttons, forms, etc.
-
-sanity/            # Database schema and queries
-action/            # Server actions (create post, vote, etc.)
-```
-
-## Contributing
-
-Open to contributions! Check out the Issues tab for things that need work. 
-
-Areas where help would be appreciated:
-- Mobile app development
-- Performance improvements  
-- Better search and filtering
-- Accessibility improvements
-- New feature ideas
-
-## License
-
-MIT License - see LICENSE file.
+This project is licensed under the [MIT License](LICENSE).

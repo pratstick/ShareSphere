@@ -4,6 +4,7 @@ import { getPostsForSubreddit } from "@/sanity/lib/subreddit/getPostsForSubreddi
 import { getSubredditBySlug } from "@/sanity/lib/subreddit/getSubredditBySlug";
 import { currentUser } from "@clerk/nextjs/server";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 
 async function NeighborhoodPage({
   params,
@@ -13,7 +14,9 @@ async function NeighborhoodPage({
   const { slug } = await params;
 
   const neighborhood = await getSubredditBySlug(slug);
-  if (!neighborhood) return null;
+  if (!neighborhood) {
+    notFound();
+  }
 
   const user = await currentUser();
   const posts = await getPostsForSubreddit(neighborhood._id);

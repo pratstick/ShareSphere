@@ -48,7 +48,7 @@ export async function createPost({
 }) {
   try {
     if (!title || !subredditSlug) {
-      return { error: "Title and subreddit are required" };
+      return { error: "Title and neighborhood are required" };
     }
 
     const user = await getUser();
@@ -61,7 +61,7 @@ export async function createPost({
     const subreddit = await getSubredditBySlug(subredditSlug);
 
     if (!subreddit?._id) {
-      return { error: `Subreddit "${subredditSlug}" not found` };
+      return { error: `Neighborhood "${subredditSlug}" not found` };
     }
 
     // Prepare image data if provided
