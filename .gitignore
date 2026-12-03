@@ -47,3 +47,10 @@ next-env.d.ts
 SKILL.md
 # clerk configuration (can include secrets)
 /.clerk/
+
+# editor / AI tooling
+.cursor/
+
+# generated status reports
+FINAL_STATUS.md
+DEPLOYMENT_STATUS.md
