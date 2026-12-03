@@ -1,4 +1,4 @@
-import { apiVersion, dataset, projectId } from "../env";
+import { apiVersion, dataset, isSanityConfigured, projectId } from "../env";
 
 type SanityFetchOptions = {
   query: string;
@@ -20,9 +20,12 @@ export async function sanityFetch<T = unknown>({
   tags,
   revalidate = 60,
   cache,
-}: SanityFetchOptions): Promise<{ data: T }> {
-  if (!projectId || projectId === "placeholder") {
-    return { data: ([] as unknown) as T };
+}: SanityFetchOptions): Promise<{ data: T | null }> {
+  // Without a configured project (e.g. CI builds) there is nothing to query.
+  // Return null rather than an empty array: an array is truthy and would make
+  // single-document lookups look like they found something.
+  if (!isSanityConfigured) {
+    return { data: null };
   }
 
   const searchParams = new URLSearchParams({ query });
@@ -46,14 +49,14 @@ export async function sanityFetch<T = unknown>({
       console.warn(
         `Sanity query failed: ${response.status} ${response.statusText}`,
       );
-      return { data: ([] as unknown) as T };
+      return { data: null };
     }
 
     const { result } = (await response.json()) as SanityResponse<T>;
     return { data: result };
   } catch (error) {
     console.warn("Sanity fetch error:", error);
-    return { data: ([] as unknown) as T };
+    return { data: null };
   }
 }
 

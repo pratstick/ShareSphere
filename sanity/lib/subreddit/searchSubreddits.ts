@@ -25,5 +25,5 @@ export async function searchSubreddits(searchTerm: string) {
     tags: [sanityTags.subreddits],
   });
 
-  return results.data;
+  return results.data ?? [];
 }

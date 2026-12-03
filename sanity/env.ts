@@ -4,13 +4,9 @@ export const apiVersion =
 export const dataset =
   process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
 
+// Fall back to a placeholder so the app can build without Sanity credentials.
+// Data helpers check `isSanityConfigured` and skip network calls in that case.
 export const projectId =
   process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'placeholder'
 
-function assertValue<T>(v: T | undefined, errorMessage: string): T {
-  if (v === undefined) {
-    throw new Error(errorMessage)
-  }
-
-  return v
-}
+export const isSanityConfigured = projectId !== 'placeholder'

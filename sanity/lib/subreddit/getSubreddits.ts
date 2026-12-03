@@ -14,5 +14,5 @@ export async function getSubreddits() {
     tags: [sanityTags.subreddits],
   });
 
-  return subreddits.data;
+  return subreddits.data ?? [];
 }

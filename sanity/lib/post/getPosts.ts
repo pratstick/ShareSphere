@@ -31,5 +31,5 @@ export async function getPosts(
     },
     tags: [sanityTags.posts],
   });
-  return posts.data as GetAllPostsQueryResult;
+  return (posts.data ?? []) as GetAllPostsQueryResult;
 }

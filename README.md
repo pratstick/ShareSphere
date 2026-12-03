@@ -7,12 +7,22 @@
 ## 🌟 Overview & Key Capabilities
 
 - **Neighborhood Hubs**: Dedicated community spaces organized by neighborhood with local feeds, member participation, and neighborhood creation.
-- **Mutual Aid Workflows**: Dual-mode posting supporting **Offer Help** and **Request Help** workflows across 15+ community categories (Childcare, Elder Care, Tutoring, Home & Garden, Pet Care, Grocery Runs, Tech Support, etc.).
+- **Mutual Aid Workflows**: Dual-mode posting supporting **Offer Help** and **Request Help** workflows across 15 community categories (Childcare, Elder Care, Tutoring, Home & Garden, Pet Care, Grocery Runs, Tech Support, etc.).
 - **Interactive Discussions & Voting**: Nested threaded comments, karma/voting mechanism on posts and replies, and real-time relative timestamps.
 - **User Activity Profiles**: User dashboards tracking contributions, help offered vs. requested ratios, post history, and community comments.
 - **AI-Powered Content Moderation**: Integrated background moderation pipeline powered by the **Vercel AI SDK** (`@ai-sdk/openai`) and **Clerk Agent Toolkit** to inspect newly published content against community guidelines.
 - **Built-in CMS Studio**: Embedded Sanity Studio mounted under `/studio` with complete schema definitions for posts, neighborhoods, comments, users, and votes.
 - **Demo Seeding Suite**: Built-in CLI and authenticated API routes to seed realistic neighborhood data (Chandigarh community with sample users, posts, and discussions).
+
+---
+
+## ⚙️ Engineering Highlights
+
+- **Server-first rendering**: Feeds, profiles, and neighborhood pages are React Server Components; per-post votes, vote status, and comments are fetched in parallel (`Promise.all`) to avoid request waterfalls.
+- **Tag-based caching**: All GROQ reads go through a single `sanityFetch` helper that uses the Next.js data cache with per-entity tags; Server Actions call `revalidateTag` so only affected data is refreshed after a mutation.
+- **Type-safe queries**: Query result types are generated from the Sanity schema with `sanity typegen`, keeping UI components in sync with the content model.
+- **Graceful degradation**: The app builds and renders without Sanity credentials, and failed CMS reads resolve to empty states instead of crashing the page.
+- **Non-blocking AI moderation**: New posts are screened by an LLM with tool calls (censor content, report user); moderation failures never block publishing.
 
 ---
 
@@ -24,7 +34,7 @@
 - **Content Platform / Database**: [Sanity CMS](https://www.sanity.io/) (GROQ queries, next-sanity, Vision plugin)
 - **Authentication**: [Clerk](https://clerk.com/) (Middleware session protection, UserButton, modal auth)
 - **AI Moderation**: [Vercel AI SDK](https://sdk.vercel.ai/) (`ai`, `@ai-sdk/openai`, `@clerk/agent-toolkit`)
-- **Language & Runtime**: TypeScript 5, Node.js 20+, pnpm v12
+- **Language & Runtime**: TypeScript 5 (Sanity TypeGen for query result types), Node.js 20+, pnpm
 
 ---
 
@@ -36,7 +46,8 @@ ShareSphere/
 │   ├── createPost.ts        # Post creation with image upload & AI moderation
 │   ├── createComment.ts     # Threaded comment creation
 │   ├── createCommunity.ts   # Neighborhood creation & slug sanitization
-│   ├── upvote.ts            # Voting logic
+│   ├── upvote.ts / downvote.ts  # Voting logic
+│   ├── deletePost.ts / deleteComment.ts  # Soft deletes
 │   └── reportContent.ts     # User moderation reporting
 ├── app/                     # Next.js App Router
 │   ├── (admin)/             # Admin route group (Studio, Seed controls)
@@ -99,7 +110,7 @@ ShareSphere/
    # Sanity CMS
    NEXT_PUBLIC_SANITY_PROJECT_ID=your_sanity_project_id
    NEXT_PUBLIC_SANITY_DATASET=production
-   SANITY_API_TOKEN=your_sanity_read_token
+   SANITY_API_READ_TOKEN=your_sanity_read_token
    SANITY_API_ADMIN_TOKEN=your_sanity_admin_token
 
    # Clerk Authentication

@@ -25,5 +25,5 @@ export async function getPostsForSubreddit(id: string) {
     tags: [sanityTags.posts, sanityTags.subreddits],
   });
 
-  return result.data;
+  return result.data ?? [];
 }

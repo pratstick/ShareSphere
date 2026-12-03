@@ -1,13 +1,14 @@
-import { currentUser } from "@clerk/nextjs/server";
+import { getUser } from "@/sanity/lib/user/getUser";
 import { redirect } from "next/navigation";
 
 export default async function MyProfilePage() {
-  const user = await currentUser();
-  
-  if (!user) {
+  // Profiles are keyed by the Sanity username (derived in getUser), not the
+  // Clerk username, so resolve it through getUser before redirecting.
+  const user = await getUser();
+
+  if ("error" in user) {
     redirect("/");
   }
-  
-  const username = user.username || user.id;
-  redirect(`/user/${username}`);
+
+  redirect(`/user/${encodeURIComponent(user.username)}`);
 }
