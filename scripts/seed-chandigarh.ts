@@ -458,7 +458,7 @@ export async function seedChandgarhData() {
         }
       });
       console.log("✅ Neighborhood created:", neighborhood._id);
-    } catch (error) {
+    } catch {
       // If neighborhood already exists, fetch it
       console.log("📍 Neighborhood already exists, fetching...");
       const existingNeighborhoods = await adminClient.fetch(
@@ -485,7 +485,7 @@ export async function seedChandgarhData() {
         });
         createdUsers.push(createdUser);
         console.log(`✅ User created: ${createdUser.username}`);
-      } catch (error) {
+      } catch {
         // If user already exists, fetch it
         const existingUser = await adminClient.getDocument(user._id);
         if (existingUser) {
@@ -545,7 +545,7 @@ export async function seedChandgarhData() {
     console.log("💬 Creating sample comments...");
     const existingComments = await adminClient.fetch(
       `*[_type == "comment" && post._ref in $postIds]`,
-      { postIds: createdPosts.map((p: any) => p._id) }
+      { postIds: createdPosts.map((p: { _id: string }) => p._id) }
     );
     
     if (existingComments.length > 0) {
@@ -554,7 +554,7 @@ export async function seedChandgarhData() {
       for (const comment of chandgarhData.comments) {
         const post = createdPosts[comment.postIndex];
         if (post) {
-          const createdComment = await adminClient.create({
+          await adminClient.create({
             _type: "comment",
             content: comment.content,
             author: {
@@ -655,7 +655,7 @@ export async function clearChandgarhData() {
       try {
         await adminClient.delete(user._id);
         console.log(`✅ Deleted user: ${user.username}`);
-      } catch (error) {
+      } catch {
         console.log(`ℹ️ User ${user.username} not found or already deleted`);
       }
     }

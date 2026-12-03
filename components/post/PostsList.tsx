@@ -1,7 +1,6 @@
 import { getPosts } from "@/sanity/lib/post/getPosts";
 import { currentUser } from "@clerk/nextjs/server";
 import Post from "./Post";
-import type { GetAllPostsQueryResult } from "@/sanity.types";
 
 interface PostsListProps {
   filterType?: "request" | "offer";

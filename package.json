@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typegen": "sanity schema extract && sanity typegen generate --config-path sanity-typegen.json",
     "seed:chandigarh": "tsx scripts/run-seed.ts"
   },
